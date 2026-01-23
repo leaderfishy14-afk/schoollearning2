@@ -1,59 +1,597 @@
-<html>
-  <head>
-    <meta charset="utf-8">
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <style>
-      /* Buton stili kaldırıldı, gereksiz kod temizlendi */
-    </style>
-    <script type="text/javascript" nonce="17b7f61f979949198f8bcc59ca4" src="//local.adguard.org?ts=1759335627159&amp;type=content-script&amp;dmn=codebeautify.org&amp;url=https%3A%2F%2Fcodebeautify.org%2Fservice%2FgetDataFromID&amp;app=chrome.exe&amp;css=3&amp;js=1&amp;rel=1&amp;rji=1&amp;sbe=0"></script><script type="text/javascript" nonce="17b7f61f979949198f8bcc59ca4" src="//local.adguard.org?ts=1759335627159&amp;name=AdGuard%20Extra&amp;name=AdGuard%20Popup%20Blocker&amp;type=user-script"></script><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/n-101-1/1@main/style.css">
-    <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@main/UnityProgress.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@main/2.7.js"></script>
-    <script type="text/javascript">
-      var gameInstance;
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Zenith Hub - Games</title>
 
-      window.onload = function () {
-        gameInstance = UnityLoader.instantiate("gameContainer", "https://cdn.jsdelivr.net/gh/n-101-1/1@main/2.7.json", {
-          onProgress: UnityProgress,
-          Module: {
-            onRuntimeInitialized: function () {
-              UnityProgress(gameInstance, "complete");
-            },
-          },
-        });
-      };
-    </script>
-  </head>
-  <body>
-    <div class="webgl-content">
-      <div id="gameContainer" style="width: 100%; height: 100%; margin: auto;"></div>
-    </div>
-    <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@main/1firebase-app.js"></script>
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
 
-    <!-- Add Firebase products that you want to use -->
-    <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@main/1firebase-auth.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@main/1firebase-firestore.js"></script>
+  <style>
+    :root{
+      --bg:#0b0e12;
+      --bg2:#0f141b;
+      --panel:#121823;
+      --panel2:#0f141d;
+      --stroke:rgba(255,255,255,.12);
+      --text:rgba(245,248,255,.92);
+      --muted:rgba(245,248,255,.62);
+      --muted2:rgba(245,248,255,.42);
+      --shadow2:0 12px 35px rgba(0,0,0,.45);
+      --r:18px;
 
-    <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@main/1firebase.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@main/1login.js?v=2"></script>
-    <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@main/1firestore.js"></script>
+      --sidebarOpen:300px;
+      --sidebarClosed:88px;
 
-    <script>
-      initializeFireBase();
+      --gap:clamp(12px,1.6vw,18px);
+      --pad:clamp(14px,2vw,22px);
+    }
 
-      function showAds() {
-        console.log("show ads");
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      color:var(--text);
+      font-family:Inter, system-ui, sans-serif;
+      background:
+        radial-gradient(1200px 700px at 20% 10%, rgba(255,255,255,.08), transparent 55%),
+        radial-gradient(900px 600px at 90% 20%, rgba(199,206,219,.10), transparent 60%),
+        linear-gradient(180deg, var(--bg), var(--bg2));
+      overflow-x:hidden;
+    }
+
+    /* ===== APP LAYOUT ===== */
+    .app{
+      position:relative;
+      min-height:100dvh;
+    }
+
+    aside{
+      position:fixed;
+      inset:0 auto 0 0;
+      width:var(--sidebarOpen);
+      padding:14px;
+      background:
+        radial-gradient(900px 420px at 20% 12%, rgba(255,255,255,.09), transparent 55%),
+        linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02)),
+        linear-gradient(180deg, var(--panel2), var(--panel));
+      border-right:1px solid var(--stroke);
+      transition:width .22s cubic-bezier(.2,.9,.2,1), padding .22s ease;
+      z-index:20;
+      overflow:hidden;
+    }
+
+    .app.collapsed aside{
+      width:var(--sidebarClosed);
+      padding:10px 8px;
+    }
+
+    main{
+      margin-left:var(--sidebarOpen);
+      padding:var(--pad);
+      transition:margin-left .22s cubic-bezier(.2,.9,.2,1);
+    }
+    .app.collapsed main{
+      margin-left:var(--sidebarClosed);
+    }
+
+    /* ===== SIDEBAR ===== */
+    .side{
+      height:100%;
+      border-radius:calc(var(--r) + 6px);
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(0,0,0,.18);
+      box-shadow:var(--shadow2);
+      padding:12px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      overflow:hidden;
+      transition:padding .22s ease;
+    }
+
+    .app.collapsed .side{
+      padding:10px 8px;
+    }
+
+    .side-top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:10px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.10);
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+
+    .mark{
+      width:40px;height:40px;
+      border-radius:14px;
+      background:conic-gradient(from 210deg, #c7cedb, #fff2, #c7cedb);
+      flex-shrink:0;
+    }
+
+    .brandtext{
+      display:flex;
+      flex-direction:column;
+      line-height:1.1;
+      transition:opacity .18s ease, width .18s ease;
+    }
+
+    .brandtext .name{
+      font-family:Oxanium, sans-serif;
+      font-size:14px;
+      letter-spacing:.06em;
+      text-transform:uppercase;
+      font-weight:700;
+    }
+    .brandtext .sub{
+      font-size:12px;
+      color:var(--muted2);
+    }
+
+    .toggle{
+      width:44px;height:44px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(0,0,0,.2);
+      color:var(--text);
+      cursor:pointer;
+      display:grid;
+      place-items:center;
+      transition: transform .3s ease;
+    }
+    .toggle:hover{
+      background:rgba(0,0,0,.3);
+    }
+    .app.collapsed .toggle{
+      transform: rotate(180deg);
+    }
+
+    /* ===== NAV ===== */
+    .nav{
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      padding:6px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.08);
+      background:rgba(0,0,0,.16);
+      overflow:auto;
+    }
+
+    .nav a{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:12px;
+      border-radius:14px;
+      text-decoration:none;
+      color:var(--muted);
+      transition:.15s ease;
+      cursor:pointer;
+      user-select:none;
+      white-space:nowrap;
+    }
+
+    .nav a:hover,
+    .nav a.active{
+      color:var(--text);
+      background:rgba(255,255,255,.06);
+      font-weight:600;
+      box-shadow: inset 0 0 8px rgba(199,206,219,.4);
+    }
+
+    .ico{
+      width:18px;height:18px;
+      flex-shrink:0;
+      user-select:none;
+    }
+
+    .txt{
+      white-space:nowrap;
+      transition:opacity .18s ease, width .18s ease;
+    }
+
+    /* ===== COLLAPSED STATE ===== */
+    .app.collapsed .brand{
+      display:none;
+    }
+
+    .app.collapsed .side-top{
+      justify-content:center;
+      padding:8px;
+    }
+
+    .app.collapsed .txt{
+      opacity:0;
+      width:0;
+      pointer-events:none;
+    }
+
+    .app.collapsed .nav{
+      padding:6px 0;
+    }
+
+    .app.collapsed .nav a{
+      justify-content:center;
+      gap:0;
+      padding:12px 0;
+      overflow:hidden;
+    }
+
+    /* ===== GRID ===== */
+    .grid{
+      display:grid;
+      gap:var(--gap);
+      grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+    }
+
+    .card{
+      border-radius:var(--r);
+      border:1px solid rgba(255,255,255,.1);
+      background:rgba(255,255,255,.04);
+      padding:16px;
+      min-height:280px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      box-shadow: inset 0 0 8px rgba(255,255,255,0.05);
+      transition: box-shadow 0.3s ease;
+      user-select:none;
+      cursor:pointer;
+    }
+    .card:hover{
+      box-shadow: inset 0 0 12px rgba(255,255,255,0.12);
+    }
+
+    .card .title {
+      font-family: Oxanium, sans-serif;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .card .desc {
+      font-family: Inter, sans-serif;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.4;
+      flex-grow: 1;
+      margin-bottom: 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+    }
+    .card .chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .card .chip {
+      font-size: 11px;
+      color: rgba(245, 248, 255, 0.8);
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(0, 0, 0, 0.18);
+      user-select: none;
+    }
+
+    /* ===== MOBILE ===== */
+    .backdrop{display:none}
+    @media (max-width:720px){
+      aside{
+        transform:translateX(-105%);
+        width:min(86vw,340px);
       }
-      function requestNewAd() {
-        // Show video ad
-        unityAdFinishedCallback();
+      .app.mobile-open aside{
+        transform:translateX(0);
       }
-      function unityAdFinishedCallback() {
-        try {
-          if (gameInstance) gameInstance.SendMessage("AdsManager", "OnWebCallback");
-        } catch (error) {
-          console.log(error);
+      main{
+        margin-left:0 !important;
+      }
+      .backdrop{
+        display:block;
+        position:fixed;
+        inset:0;
+        background:rgba(0,0,0,.55);
+        z-index:10;
+      }
+    }
+
+    :focus-visible{
+      outline:2px solid rgba(245,248,255,.75);
+      outline-offset:3px;
+      border-radius:12px;
+    }
+
+    /* ===== GAME VIEW ===== */
+    #gameView {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: #000;
+      display: none;
+      flex-direction: column;
+      z-index: 1000;
+    }
+    #gameView.active {
+      display: flex;
+    }
+    #gameView header {
+      background: #111;
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.8);
+      z-index: 10;
+    }
+    #gameView header button {
+      background: #222;
+      border: 1px solid #555;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.2s ease;
+    }
+    #gameView header button:hover {
+      background: #444;
+    }
+    #gameView iframe {
+      flex: 1;
+      border: none;
+      width: 100%;
+      background: black;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app" id="app">
+    <div class="backdrop" id="backdrop"></div>
+
+    <aside>
+      <div class="side">
+        <div class="side-top">
+          <div class="brand">
+            <div class="mark"></div>
+            <div class="brandtext">
+              <div class="name">Zenith Hub</div>
+              <div class="sub">Categories</div>
+            </div>
+          </div>
+          <button class="toggle" id="toggle" aria-label="Toggle sidebar">❯</button>
+        </div>
+
+        <nav class="nav" id="catNav" role="navigation" aria-label="Categories">
+          <a href="#" class="active" data-filter="all" aria-current="page"><span class="ico">☰</span><span class="txt">All</span></a>
+          <a href="#" data-filter="action"><span class="ico">★</span><span class="txt">Action</span></a>
+          <a href="#" data-filter="funny"><span class="ico">☺</span><span class="txt">Funny</span></a>
+          <a href="#" data-filter="shooting"><span class="ico">✖</span><span class="txt">Shooting</span></a>
+        </nav>
+      </div>
+    </aside>
+
+    <main>
+      <section class="grid" id="grid">
+        <div class="card" data-cat="shooting action" data-game-url="https://azgames.io/1v1lol.embed" tabindex="0">
+          <div class="title">1v1.lol</div>
+          <div class="desc">Fast lanes, tight recoil, clean UI—placeholder for later.</div>
+          <div class="chips">
+            <span class="chip">Shooting</span>
+            <span class="chip dim">Action</span>
+          </div>
+        </div>
+
+        <div class="card" data-cat="slope" data-game-url="https://azgames.io/slope.embed" tabindex="0">
+          <div class="title">Slope</div>
+          <div class="desc">Fast-paced rolling ball game with obstacles.</div>
+          <div class="chips">
+            <span class="chip">Arcade</span>
+            <span class="chip dim">Action</span>
+          </div>
+        </div>
+
+        <div class="card" data-cat="cat simulator" data-game-url="https://www.onlinegames.io/games/2022/unity4/cat-simulator/index.html" tabindex="0">
+          <div class="title">Cat Simulator</div>
+          <div class="desc">Explore the world as a cat in this fun simulator game.</div>
+          <div class="chips">
+            <span class="chip">Simulator</span>
+            <span class="chip dim">Adventure</span>
+          </div>
+        </div>
+
+        <div class="card" data-cat="tribals" data-game-url="https://tribals.io/" tabindex="0">
+          <div class="title">Tribals.io</div>
+          <div class="desc">Multiplayer tribal survival game online.</div>
+          <div class="chips">
+            <span class="chip">Multiplayer</span>
+            <span class="chip dim">Survival</span>
+          </div>
+        </div>
+
+        <div class="card" data-cat="cubecraft survival" data-game-url="https://cloud.onlinegames.io/games/2025/unity4/cubecraft-survival/index-og.html" tabindex="0">
+          <div class="title">Cubecraft Survival</div>
+          <div class="desc">Survive and explore in this blocky survival game.</div>
+          <div class="chips">
+            <span class="chip">Survival</span>
+            <span class="chip dim">Adventure</span>
+          </div>
+        </div>
+
+        <div class="card" data-cat="downhill" data-game-url="https://kdata1.com/2023/01/downhill-to-infinity/" tabindex="0">
+          <div class="title">Downhill to Infinity</div>
+          <div class="desc">Exciting downhill racing game with infinite challenges.</div>
+          <div class="chips">
+            <span class="chip">Racing</span>
+            <span class="chip dim">Downhill</span>
+          </div>
+        </div>
+
+        <div class="card" data-cat="thats0notmyneighbor" data-game-url="https://isolategames.kdata1.com/2024/thats0notmyneighbor/111/" tabindex="0">
+          <div class="title">That's Not My Neighbor</div>
+          <div class="desc">A mysterious and thrilling adventure game.</div>
+          <div class="chips">
+            <span class="chip">Adventure</span>
+            <span class="chip dim">Mystery</span>
+          </div>
+        </div>
+
+        <div class="card" data-cat="the last spire" data-game-url="https://kdata1.com/5000/2025/the-last-spire/" tabindex="0">
+          <div class="title">The Last Spire</div>
+          <div class="desc">Explore the last spire in this epic journey.</div>
+          <div class="chips">
+            <span class="chip">RPG</span>
+            <span class="chip dim">Adventure</span>
+          </div>
+        </div>
+
+        <div class="card" data-cat="stickwithitport" data-game-url="https://kdata1.com/5000/2026/StickWithItPort/" tabindex="0">
+          <div class="title">Stick With It Port</div>
+          <div class="desc">Challenging platformer with sticky mechanics.</div>
+          <div class="chips">
+            <span class="chip">Platformer</span>
+            <span class="chip dim">Puzzle</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Game View Modal -->
+  <div id="gameView" role="dialog" aria-modal="true" aria-label="Game player">
+    <header>
+      <button id="backBtn" aria-label="Back to games">← Back to Games</button>
+      <button id="fullscreenBtn" aria-label="Toggle fullscreen">Fullscreen</button>
+    </header>
+    <iframe id="gameFrame" src="" allowfullscreen allow="fullscreen"></iframe>
+  </div>
+
+  <script>
+    (function(){
+      const app = document.getElementById('app');
+      const toggle = document.getElementById('toggle');
+      const backdrop = document.getElementById('backdrop');
+      const nav = document.getElementById('catNav');
+      const cards = Array.from(document.querySelectorAll('.card'));
+
+      const gameView = document.getElementById('gameView');
+      const gameFrame = document.getElementById('gameFrame');
+      const backBtn = document.getElementById('backBtn');
+      const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+      // Sidebar toggle
+      toggle.addEventListener('click', () => {
+        if(window.innerWidth <= 720){
+          app.classList.toggle('mobile-open');
+        } else {
+          app.classList.toggle('collapsed');
         }
+      });
+
+      backdrop.addEventListener('click', () => app.classList.remove('mobile-open'));
+      window.addEventListener('keydown', e => {
+        if(e.key === 'Escape'){
+          if(gameView.classList.contains('active')){
+            closeGameView();
+          } else {
+            app.classList.remove('mobile-open');
+          }
+        }
+      });
+      window.addEventListener('resize', () => {
+        if(window.innerWidth > 720){
+          app.classList.remove('mobile-open');
+        }
+      });
+
+      // Category selection and filtering
+      nav.addEventListener('click', e => {
+        const a = e.target.closest('a');
+        if(!a) return;
+        e.preventDefault();
+
+        nav.querySelectorAll('a').forEach(link => {
+          link.classList.remove('active');
+          link.removeAttribute('aria-current');
+        });
+
+        a.classList.add('active');
+        a.setAttribute('aria-current', 'page');
+
+        const filter = a.getAttribute('data-filter') || 'all';
+        cards.forEach(card => {
+          const cats = (card.getAttribute('data-cat') || '').toLowerCase();
+          const show = filter === 'all' || cats.includes(filter);
+          card.style.display = show ? '' : 'none';
+        });
+
+        if(window.innerWidth <= 720){
+          app.classList.remove('mobile-open');
+        }
+      });
+
+      // Open game view modal
+      function openGameView(url){
+        gameFrame.src = url;
+        gameView.classList.add('active');
+        gameFrame.focus();
       }
-    </script>
-  </body>
+
+      // Close game view modal
+      function closeGameView(){
+        gameView.classList.remove('active');
+        gameFrame.src = '';
+      }
+
+      // Card click opens game view
+      cards.forEach(card => {
+        card.addEventListener('click', () => {
+          const url = card.getAttribute('data-game-url');
+          if(url){
+            openGameView(url);
+          }
+        });
+        card.addEventListener('keydown', e => {
+          if(e.key === 'Enter' || e.key === ' '){
+            e.preventDefault();
+            const url = card.getAttribute('data-game-url');
+            if(url){
+              openGameView(url);
+            }
+          }
+        });
+      });
+
+      backBtn.addEventListener('click', closeGameView);
+
+      fullscreenBtn.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          gameView.requestFullscreen().catch(err => {
+            alert(`Error attempting to enable fullscreen: ${err.message}`);
+          });
+        } else {
+          document.exitFullscreen();
+        }
+      });
+    })();
+  </script>
+</body>
 </html>
